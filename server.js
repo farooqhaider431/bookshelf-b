@@ -14,7 +14,8 @@ app.use((req, res, next) => {
   req.body = req.body || {};
   next();
 });
-app.use(express.static(path.join(__dirname, "public")));
+const clientDist = path.join(__dirname, "client", "dist");
+app.use(express.static(clientDist));
 
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/search", require("./routes/search"));
@@ -22,6 +23,14 @@ app.use("/api/books", require("./routes/books"));
 app.use("/api/me", require("./routes/me"));
 app.use("/api/shelves", require("./routes/shelves"));
 app.use("/api/admin", require("./routes/admin"));
+
+// Serve the React SPA for any non-API GET route
+app.use((req, res, next) => {
+  if (req.method === "GET" && !req.path.startsWith("/api/")) {
+    return res.sendFile(path.join(clientDist, "index.html"));
+  }
+  next();
+});
 
 // Every error from the routes ends up here
 app.use((err, req, res, next) => {
